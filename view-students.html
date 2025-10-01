@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tuition Hub — View Students</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+  <!-- Header -->
+   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+      <!-- Brand -->
+      <a href="index.html" class="font-black tracking-tight text-sky-700 text-xl">
+        Tuition Hub
+      </a>
+
+      <!-- Mobile Hamburger -->
+      <button id="navToggle"
+              class="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+              aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="add-student.html" class="hover:text-sky-700">Add Student</a>
+        <a href="view-students.html" class="hover:text-sky-700">View Students</a>
+        <a href="attendance.html" class="hover:text-sky-700">Attendance</a>
+        <a href="subjects.html" class="hover:text-sky-700">Subjects Table</a>
+      </nav>
+    </div>
+
+    <!-- Mobile Menu -->
+    <nav id="navMenu" class="hidden md:hidden px-4 pb-4 pt-2 border-t border-slate-200 bg-white">
+      <div class="flex flex-col gap-2 text-sm font-medium">
+        <a class="py-2" href="add-student.html">Add Student</a>
+        <a class="py-2" href="view-students.html">View Students</a>
+        <a class="py-2" href="attendance.html">Attendance</a>
+        <a class="py-2" href="subjects.html">Subjects Table</a>
+      </div>
+    </nav>
+  </header>
+  <!-- Main -->
+  <main class="py-16 flex-1">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold">View Students</h1>
+          <p class="mt-2 text-slate-600">Live, read-only view from your private Google Sheet (via Apps Script).</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="search" placeholder="Search name / location / class…" class="h-10 w-72 max-w-full rounded-xl border border-slate-300 bg-white px-3" />
+          <button id="refresh" class="h-10 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100">Refresh</button>
+        </div>
+      </div>
+
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full text-sm" id="studentsTable">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 text-left">Name</th>
+              <th class="p-3 text-left">Location</th>
+              <th class="p-3 text-left">Class</th>
+              <th class="p-3 text-left">Time</th>
+              <th class="p-3 text-left">Start</th>
+              <th class="p-3 text-left">End</th>
+              <th class="p-3 text-left">Payment</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td class="p-3" colspan="9">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">Source: Google Sheet → File → Download → Excel (.xlsx) for a copy.</p>
+    </div>
+  </main>
+
+<footer class="bg-slate-900 text-slate-300">
+  <div class="max-w-6xl mx-auto px-4 py-6 text-sm flex items-center justify-center">
+    <span>© <span id="year"></span> Tuition Hub</span>
+  </div>
+</footer>
+ <script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+function formatDate(val) {
+  if (!val) return '';
+  // If it's already in yyyy-mm-dd, just return
+  if (/^\d{4}-\d{2}-\d{2}/.test(val)) return val;
+  // Otherwise try to parse and format
+  const d = new Date(val);
+  if (isNaN(d)) return val;
+  return d.toISOString().slice(0, 10); // yyyy-mm-dd
+}
+  // Your Apps Script Web App URL
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyhT8PAPOnua_EB83tB5BYezwpcwV_mOvSKXbqRFoBg_7ZrV48UDdfgjs_cOguf8UyXKQ/exec';
+
+  const tbody  = document.getElementById('tbody');
+  const search = document.getElementById('search');
+  const refreshBtn = document.getElementById('refresh');
+  let rows = [];
+
+  function render(list = rows) {
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td class="p-3" colspan="9">No students yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = '';
+    for (const r of list) {
+      const tr = document.createElement('tr');
+      tr.className = 'border-t';
+      const cells = [r.name, r.location, r.class, formatDate(r.time), formatDate(r.start),formatDate(r.end), r.payment];
+      cells.forEach(val => {
+        const td = document.createElement('td');
+        td.className = 'p-3';
+        td.textContent = val ?? '';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+  }
+
+  function showError(message) {
+    tbody.innerHTML = `<tr><td class="p-3 text-red-600" colspan="9">${message}</td></tr>`;
+  }
+
+  // JSONP loader – injects a <script> tag with ?callback=...
+  function load() {
+    tbody.innerHTML = `<tr><td class="p-3" colspan="9">Loading…</td></tr>`;
+
+    const cbName = 'jsonp_cb_' + Math.random().toString(36).slice(2);
+    window[cbName] = (data) => {
+      try {
+        rows = (data && data.rows) ? data.rows.slice() : [];
+        rows.sort((a,b) => (Date.parse(b.timestamp)||0) - (Date.parse(a.timestamp)||0));
+        render();
+      } finally {
+        delete window[cbName];
+        script.remove();
+      }
+    };
+
+    const script = document.createElement('script');
+    script.src = `${API_URL}?callback=${cbName}`;
+    script.onerror = () => {
+      showError('Could not load data (network/URL error).');
+      delete window[cbName];
+      script.remove();
+    };
+    document.body.appendChild(script);
+  }
+
+  // search
+  search.addEventListener('input', () => {
+    const q = search.value.toLowerCase().trim();
+    if (!q) return render();
+    const filtered = rows.filter(r =>
+      (r.name + ' ' + r.location + ' ' + r.class + ' ' + r.payment + ' ')
+        .toLowerCase()
+        .includes(q)
+    );
+    render(filtered);
+  });
+
+  refreshBtn.addEventListener('click', load);
+  load();
+</script>
+ <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const btn = document.getElementById('navToggle');
+    const menu = document.getElementById('navMenu');
+
+    function toggleMenu(forceOpen) {
+      const open = forceOpen ?? menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    btn?.addEventListener('click', () => toggleMenu());
+    menu?.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => toggleMenu(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleMenu(false);
+    });
+  </script>
+
+</body>
+</html>

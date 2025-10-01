@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tuition Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-sky-50 via-white to-sky-100 text-slate-800">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+      <!-- Brand -->
+      <a href="index.html" class="font-black tracking-tight text-sky-700 text-xl">
+        Tuition Hub
+      </a>
+
+      <!-- Mobile Hamburger -->
+      <button id="navToggle"
+              class="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+              aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="add-student.html" class="hover:text-sky-700">Add Student</a>
+        <a href="view-students.html" class="hover:text-sky-700">View Students</a>
+        <a href="attendance.html" class="hover:text-sky-700">Attendance</a>
+        <a href="subjects.html" class="hover:text-sky-700">Subjects Table</a>
+      </nav>
+    </div>
+
+    <!-- Mobile Menu -->
+    <nav id="navMenu" class="hidden md:hidden px-4 pb-4 pt-2 border-t border-slate-200 bg-white">
+      <div class="flex flex-col gap-2 text-sm font-medium">
+        <a class="py-2" href="add-student.html">Add Student</a>
+        <a class="py-2" href="view-students.html">View Students</a>
+        <a class="py-2" href="attendance.html">Attendance</a>
+        <a class="py-2" href="subjects.html">Subjects Table</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="flex-1 flex items-center justify-center px-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+      
+      <!-- Left Image -->
+      <div class="flex justify-center">
+        <img src="picture.jpg" alt="Tuition Hub Illustration" class="w-full max-w-md md:max-w-lg h-auto rounded-xl shadow-lg object-cover">
+      </div>
+      
+      <!-- Right Content -->
+      <div class="text-center md:text-left">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-sky-700 drop-shadow-sm">
+          Welcome to Tuition Hub
+        </h1>
+        <p class="mt-4 text-lg text-slate-600">
+          Manage students, attendance, and subjects seamlessly <br> 
+          with <span class="font-semibold text-sky-600">Google Sheets</span> integration.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex flex-wrap md:justify-start justify-center gap-4">
+          <a href="add-student.html"
+             class="px-6 py-3 rounded-xl bg-sky-600 text-white font-medium shadow-md hover:bg-sky-700 hover:shadow-lg transition">
+            ➕ Add Student
+          </a>
+          <a href="view-students.html"
+             class="px-6 py-3 rounded-xl border border-sky-600 text-sky-700 font-medium bg-white hover:bg-sky-50 shadow-sm hover:shadow transition">
+            👥 View Students
+          </a>
+          <a href="attendance.html"
+             class="px-6 py-3 rounded-xl border border-green-600 text-green-700 font-medium bg-white hover:bg-green-50 shadow-sm hover:shadow transition">
+            ✅ Attendance
+          </a>
+          <a href="subjects.html"
+             class="px-6 py-3 rounded-xl border border-purple-600 text-purple-700 font-medium bg-white hover:bg-purple-50 shadow-sm hover:shadow transition">
+            📚 Subjects Table
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 py-6 text-sm text-center">
+      © <span id="year"></span> Tuition Hub. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+   <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const btn = document.getElementById('navToggle');
+    const menu = document.getElementById('navMenu');
+
+    function toggleMenu(forceOpen) {
+      const open = forceOpen ?? menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    btn?.addEventListener('click', () => toggleMenu());
+    menu?.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => toggleMenu(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleMenu(false);
+    });
+  </script>
+</body>
+</html>
